@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máy Tính Bí Ẩn</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #121212;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            color: white;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+
+        .calculator {
+            background-color: #1c1c1c;
+            padding: 20px;
+            border-radius: 30px;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.7);
+            width: 320px;
+            box-sizing: border-box;
+        }
+        #display {
+            width: 100%;
+            height: 70px;
+            background-color: #1c1c1c;
+            border: none;
+            color: white;
+            font-size: 2.5rem;
+            text-align: right;
+            padding: 10px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        #status-bar {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #ff4d4d;
+            margin-bottom: 15px;
+            font-weight: bold;
+            display: none; 
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        button.calc-btn {
+            height: 65px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        button.calc-btn:active { 
+            transform: scale(0.95);
+            opacity: 0.8; 
+        }
+        .number { background-color: #333333; color: white; }
+        .operator { background-color: #ff9f0a; color: white; }
+        .clear { background-color: #a5a5a5; color: black; }
+        .equal { background-color: #ff9f0a; color: white; }
+
+        .hidden-section {
+            display: none; 
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        .package-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .pkg-btn {
+            padding: 10px 15px;
+            border: 2px solid #333;
+            background: #222;
+            color: #aaa;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .pkg-btn.active {
+            color: #fff;
+            box-shadow: 0 0 12px rgba(255,255,255,0.4);
+        }
+        #btn-thuong.active { background: #555; border-color: #888; }
+        #btn-super.active { background: #007bff; border-color: #00d2ff; }
+        #btn-vip.active { background: #ff9f0a; border-color: #ffe066; }
+
+        .gacha-box {
+            background: #1c1c1c;
+            padding: 20px;
+            border-radius: 25px;
+            text-align: center;
+            width: 320px;
+            box-sizing: border-box;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.7);
+        }
+
+        .predict-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .predict-btn {
+            padding: 8px 20px;
+            border: 1px solid #555;
+            background: #333;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .predict-btn.selected {
+            background: #e0a800;
+            border-color: #fff;
+            color: black;
+            box-shadow: 0 0 8px rgba(224, 168, 0, 0.6);
+        }
+
+        /* 3D Coin Flip Container */
+        .coin-wrapper {
+            perspective: 1000px;
+            margin: 20px auto;
+            width: 80px;
+            height: 80px;
+        }
+        #coin {
+            width: 100%;
+            height: 100%;
+            background: #e0a800;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: black;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3), 0 4px 10px rgba(0,0,0,0.5);
+            border: 3px solid #ffca28;
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+            transform-style: preserve-3d;
+        }
+        
+        .spin-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+        .spin-btn:hover:not(:disabled) {
+            background: #218838;
+        }
+        .spin-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            color: #aaa;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div id="status-bar">⚠️ KẾT QUẢ CHƯA ĐƯỢC XÁC THỰC!</div>
+        <input type="text" id="display" readonly value="0">
+        <div class="buttons">
+            <button class="calc-btn clear" onclick="clearDisplay()">C</button>
+            <button class="calc-btn clear" onclick="deleteLast()">⌫</button>
+            <button class="calc-btn clear" onclick="appendValue('%')">%</button>
+            <button class="calc-btn operator" onclick="appendValue('/')">/</button>
+            
+            <button class="calc-btn number" onclick="appendValue('7')">7</button>
+            <button class="calc-btn number" onclick="appendValue('8')">8</button>
+            <button class="calc-btn number" onclick="appendValue('9')">9</button>
+            <button class="calc-btn operator" onclick="appendValue('x')">x</button>
+            
+            <button class="calc-btn number" onclick="appendValue('4')">4</button>
+            <button class="calc-btn number" onclick="appendValue('5')">5</button>
+            <button class="calc-btn number" onclick="appendValue('6')">6</button>
+            <button class="calc-btn operator" onclick="appendValue('-')">-</button>
+            
+            <button class="calc-btn number" onclick="appendValue('1')">1</button>
+            <button class="calc-btn number" onclick="appendValue('2')">2</button>
+            <button class="calc-btn number" onclick="appendValue('3')">3</button>
+            <button class="calc-btn operator" onclick="appendValue('+')">+</button>
+            
+            <button class="calc-btn number" style="grid-column: span 2; border-radius: 30px; text-align: left; padding-left: 25px;" onclick="appendValue('0')">0</button>
+            <button class="calc-btn number" onclick="appendValue('.')">.</button>
+            <button class="calc-btn equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <div class="hidden-section" id="hiddenArea">
+        <div class="package-container">
+            <button id="btn-thuong" class="pkg-btn active" onclick="setPackage('thuong')">Gói Thường</button>
+            <button id="btn-super" class="pkg-btn" onclick="setPackage('super')">Gói Super 🔒</button>
+            <button id="btn-vip" class="pkg-btn" onclick="setPackage('vip')">Gói VIP 🔒</button>
+        </div>
+
+        <div class="gacha-box">
+            <div>🎰 ĐOÁN SẤP NGỬA ĐỂ ĐỔI GÓI 🎰</div>
+            <div class="predict-container">
+                <button id="btn-sap" class="predict-btn" onclick="selectPrediction('SẤP')">SẤP</button>
+                <button id="btn-ngua" class="predict-btn" onclick="selectPrediction('NGỬA')">NGỬA</button>
+            </div>
+            <div class="coin-wrapper">
+                <div id="coin">XU</div>
+            </div>
+            <button id="spin-button" class="spin-btn" onclick="flipCoin()" disabled>Vui lòng chọn Sấp hoặc Ngửa</button>
+            <p id="gacha-result" style="font-size: 0.85rem; color: #aaa; margin-top: 10px;">Thử vận may để mở khóa gói cao cấp!</p>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let statusBar = document.getElementById('status-bar');
+        let hiddenArea = document.getElementById('hiddenArea');
+        let spinButton = document.getElementById('spin-button');
+        
+        let currentPackage = 'thuong';
+        let hasSuper = false;
+        let hasVIP = false;
+        let userPrediction = ""; 
+
+        function setPackage(pkg) {
+            if (pkg === 'super' && !hasSuper) {
+                alert("Gói này đang khóa! Hãy đoán đúng đồng xu để mở khóa.");
+                return;
+            }
+            if (pkg === 'vip' && !hasVIP) {
+                alert("Gói này đang khóa! Bạn cần mở khóa gói Super trước và thắng tiếp để mở VIP.");
+                return;
+            }
+            currentPackage = pkg;
+            document.querySelectorAll('.pkg-btn').forEach(btn => btn.classList.remove('active'));
+            if(pkg === 'thuong') document.getElementById('btn-thuong').classList.add('active');
+            else if(pkg === 'super') document.getElementById('btn-super').classList.add('active');
+            else if(pkg === 'vip') document.getElementById('btn-vip').classList.add('active');
+        }
+
+        function selectPrediction(side) {
+            userPrediction = side;
+            document.querySelectorAll('.predict-btn').forEach(btn => btn.classList.remove('selected'));
+            if(side === 'SẤP') document.getElementById('btn-sap').classList.add('selected');
+            else document.getElementById('btn-ngua').classList.add('selected');
+            spinButton.removeAttribute('disabled');
+            spinButton.innerText = "Tung Đồng Xu Ngay";
+        }
+
+        function flipCoin() {
+            let coin = document.getElementById('coin');
+            let resultText = document.getElementById('gacha-result');
+            
+            // Tạo hiệu ứng xoay 3D ngẫu nhiên cực đẹp
+            let randomRotation = 1080 + Math.floor(Math.random() * 360); 
+            coin.style.transform = `rotateY(${randomRotation}deg)`;
+            resultText.innerText = "Đang tung...";
+            spinButton.setAttribute('disabled', 'true');
+
+            setTimeout(() => {
+                coin.style.transform = "rotateY(0deg)";
+                let rate = Math.random(); 
+                // Tỷ lệ thắng là 30% (Nhà cái luôn thắng mà!)
+                let coinSide = (rate < 0.3) ? userPrediction : ((userPrediction === "SẤP") ? "NGỬA" : "SẤP");
+                coin.innerText = coinSide;
+
+                if (coinSide === userPrediction) {
+                    // Logic mở khóa: Mở Super trước, sau đó mới đến VIP
+                    if (!hasSuper) {
+                        hasSuper = true;
+                        resultText.innerText = "⚡ Tuyệt vời! Đã mở khóa Gói Super (Sai số nhỏ)!";
+                        document.getElementById('btn-super').innerText = "Gói Super ⭐";
+                        setPackage('super');
+                    } else if (!hasVIP) {
+                        hasVIP = true;
+                        resultText.innerText = "🎉 Đỉnh cao! Đã mở khóa Gói VIP (Độ chính xác 100%)!";
+                        document.getElementById('btn-vip').innerText = "Gói VIP ✨";
+                        setPackage('vip');
+                    } else {
+                        resultText.innerText = "🏆 Bạn đã mở khóa toàn bộ các gói tính toán rồi!";
+                    }
+                } else {
+                    resultText.innerText = "❌ Tiếc quá, sai mất rồi! Thử lại xem sao.";
+                }
+                spinButton.removeAttribute('disabled');
+            }, 1000);
+        }
+
+        function appendValue(val) {
+            if (display.value === '0' && val !== '.') {
+                if(val === 'x' || val === '/' || val === '+' || val === '-' || val === '%') return;
+                display.value = val;
+            } else {
+                display.value += val;
+            }
+        }
+
+        function clearDisplay() { 
+            display.value = '0'; 
+        }
+        
+        function deleteLast() { 
+            display.value = (display.value.length > 1) ? display.value.slice(0, -1) : '0'; 
+        }
+
+        function calculate() {
+            try {
+                let expression = display.value.replace(/x/g, '*');
+                
+                // Thay thế phép toán phần trăm (%) thành chia cho 100
+                // ví dụ: "50%" -> "50/100" hoặc "50%*2" -> "50/100*2"
+                expression = expression.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+
+                let exactResult = eval(expression);
+                
+                // Đảm bảo không hiển thị lỗi nếu eval trả về undefined
+                if (exactResult === undefined || isNaN(exactResult)) {
+                    display.value = 'Lỗi!';
+                    return;
+                }
+
+                // Hiển thị phần bí ẩn bên dưới máy tính
+                statusBar.style.display = "block"; 
+                hiddenArea.style.display = "flex"; 
+
+                // Tính toán dựa trên gói hiện tại
+                if (currentPackage === 'thuong') {
+                    // Gói thường: Kết quả bị cộng ngẫu nhiên từ 5 đến 49 đơn vị!
+                    display.value = Number((exactResult + (Math.floor(Math.random() * 45) + 5)).toFixed(8));
+                } else if (currentPackage === 'super') {
+                    // Gói Super: Hên xui có lúc đúng, có lúc sai số nhỏ (+1 hoặc -1)
+                    let offset = (Math.random() < 0.5) ? 0 : (Math.random() < 0.5 ? 1 : -1);
+                    display.value = Number((exactResult + offset).toFixed(8));
+                } else {
+                    // Gói VIP: Chính xác 100% không lệch một ly!
+                    display.value = Number(exactResult.toFixed(8));
+                }
+            } catch (error) { 
+                display.value = 'Lỗi!'; 
+            }
+        }
+    </script>
+</body>
+</html>
